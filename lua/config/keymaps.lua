@@ -8,6 +8,6 @@ local opts = { noremap = true, silent = true }
 local keymap = vim.api.nvim_set_keymap
 
 -- Fugitive
-keymap("n", "<leader>gs", ":Git<cr>", opts)
-keymap("n", "<leader>gb", ":Git blame<cr>", opts)
-keymap("n", "<leader>gd", ":Git diff<cr>", opts)
+--keymap("n", "<leader>gs", ":Git<cr>", opts)
+--keymap("n", "<leader>gb", ":Git blame<cr>", opts)
+--keymap("n", "<leader>gd", ":Git diff<cr>", opts)
