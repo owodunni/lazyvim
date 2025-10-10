@@ -13,6 +13,7 @@ local options = {
   spell = true,
 }
 
+vim.g.mapleader = "\\"
 vim.opt.shortmess:append("c")
 
 for k, v in pairs(options) do
