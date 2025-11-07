@@ -22,5 +22,3 @@ end
 
 vim.cmd("set whichwrap+=<,>,[,],h,l")
 vim.cmd([[set iskeyword+=-]]) -- Treat kebabcase words as a single word
-
-vim.g.lazyvim_eslint_auto_format = true
