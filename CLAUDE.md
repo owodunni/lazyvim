@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+This is a Neovim configuration based on the LazyVim starter template. The configuration uses lazy.nvim for plugin management and extends LazyVim with custom settings and plugins.
+
+## Architecture
+
+### Entry Point
+- `init.lua` - Bootstraps the configuration by requiring `config.lazy`
+
+### Core Configuration Structure
+```
+lua/
+├── config/          # Core configuration files
+│   ├── lazy.lua     # Plugin manager setup and lazy.nvim bootstrap
+│   ├── options.lua  # Vim options (loaded before plugins)
+│   ├── keymaps.lua  # Custom keymaps (loaded on VeryLazy event)
+│   └── autocmds.lua # Custom autocommands (loaded on VeryLazy event)
+└── plugins/         # Plugin specifications (auto-imported by lazy.nvim)
+    ├── theme.lua
+    ├── git.lua
+    ├── disabled.lua
+    └── ...
+
+plugin/after/        # Late-loading configurations
+└── transparency.lua # UI transparency settings
+```
+
+### Plugin System
+The configuration uses lazy.nvim's modular plugin system:
+- LazyVim plugins are imported via `{ "LazyVim/LazyVim", import = "lazyvim.plugins" }`
+- Custom plugins are placed in `lua/plugins/` as individual `.lua` files
+- Each file in `lua/plugins/` should return a table (or array of tables) with plugin specifications
+- Plugins are automatically imported via `{ import = "plugins" }` in `lua/config/lazy.lua:22`
+
+### Key Customizations
+
+**Leader Key**: Set to backslash `\` instead of the LazyVim default space (see `lua/config/options.lua:16`)
+
+**Theme**: Rose Pine colorscheme with transparent background
+- Theme configured in `lua/plugins/theme.lua`
+- Transparency applied via `plugin/after/transparency.lua` which removes backgrounds from various UI elements
+
+**Disabled Features**:
+- Copilot is disabled (`lua/plugins/disabled.lua`)
+- Animated scrolling is disabled in snacks.nvim
+
+**Additional Plugins**:
+- `owodunni/vim-gitcommit-issue-id` for git commit issue ID integration
+
+**ESLint Configuration**:
+- LazyVim ESLint extra enabled for linting support
+- Configured in `lua/plugins/eslint.lua` with:
+  - `v10_config_lookup_from_file` flag for proper monorepo config lookup
+  - Auto-fix on save enabled via `EslintFixAll`
+  - Flat config support (eslint.config.js/ts)
+  - Working directories set to "auto" mode for nested configs
+  - Smart `nodePath` detection: tries Rush autoinstaller (`common/autoinstallers/rush-lint/node_modules`) first, then falls back to global node_modules
+
+## Making Changes
+
+### Adding a New Plugin
+Create a new file in `lua/plugins/` that returns a plugin spec:
+```lua
+return {
+  "author/plugin-name",
+  opts = {
+    -- plugin options
+  },
+}
+```
+
+### Disabling a Plugin
+Add it to `lua/plugins/disabled.lua` or create a separate file:
+```lua
+return {
+  { "plugin/name", enabled = false },
+}
+```
+
+### Modifying Options
+Edit `lua/config/options.lua` - options are loaded before plugins start
+
+### Custom Keymaps
+Add keymaps to `lua/config/keymaps.lua` - loaded on VeryLazy event
+
+## LazyVim Integration
+
+This configuration extends LazyVim defaults. LazyVim provides:
+- Default options: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
+- Default keymaps: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+- Default autocmds: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
+
+When modifying configuration, be aware that LazyVim defaults are already set and may be overridden by files in `lua/config/`.
