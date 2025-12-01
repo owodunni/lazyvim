@@ -22,3 +22,6 @@ end
 
 vim.cmd("set whichwrap+=<,>,[,],h,l")
 vim.cmd([[set iskeyword+=-]]) -- Treat kebabcase words as a single word
+
+-- Set root dir of nvim to the current directory https://github.com/LazyVim/LazyVim/discussions/2150#discussioncomment-7787591
+--vim.g.root_spec = { "cwd" }
