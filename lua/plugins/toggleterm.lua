@@ -5,6 +5,14 @@ return {
     cmd = { "ToggleTerm" },
     keys = {
       {
+        "<leader>t",
+        function()
+          local count = vim.v.count1
+          require("toggleterm").toggle(count, vim.o.columns * 0.4, LazyVim.root.get(), "vertical")
+        end,
+        desc = "ToggleTerm (vertical)",
+      },
+      {
         "<leader>Tf",
         function()
           local count = vim.v.count1
@@ -62,7 +70,11 @@ return {
           return vim.o.columns * 0.4
         end
       end,
-      open_mapping = [[<c-\>]],
+      open_mapping = [[<leader>t]],
+      on_open = function(term)
+        local opts = { buffer = term.bufnr, noremap = true, silent = true }
+        vim.keymap.set("t", "<esc><esc>", [[<C-\><C-n>]], opts)
+      end,
       -- on_open = fun(t: Terminal), -- function to run when the terminal opens
       -- on_close = fun(t: Terminal), -- function to run when the terminal closes
       -- on_stdout = fun(t: Terminal, job: number, data: string[], name: string) -- callback for processing output on stdout
@@ -76,8 +88,7 @@ return {
       insert_mappings = true, -- whether or not the open mapping applies in insert mode
       terminal_mappings = true, -- whether or not the open mapping applies in the opened terminals
       persist_size = true,
-      direction = "horizontal" or "vertical" or "window" or "float",
-      -- direction = "vertical",
+      direction = "vertical",
       close_on_exit = true, -- close the terminal window when the process exits
       -- shell = vim.o.shell, -- change the default shell
       -- This field is only relevant if direction is set to 'float'
