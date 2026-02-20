@@ -95,3 +95,39 @@ This configuration extends LazyVim defaults. LazyVim provides:
 - Default autocmds: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
 
 When modifying configuration, be aware that LazyVim defaults are already set and may be overridden by files in `lua/config/`.
+
+## Additional Configurations
+
+This repository also manages shell aliases and other tool configurations beyond Neovim.
+
+### Directory Structure
+```
+shell/
+└── git.sh              # Git aliases and functions (sourced by ~/.zshrc)
+
+config/
+└── zellij/
+    └── config.kdl      # Zellij terminal multiplexer configuration
+
+setup.sh                # Installation script (run once to set up symlinks)
+```
+
+### Shell Aliases (`shell/git.sh`)
+Git workflow aliases and functions originally from omarchy. Key aliases include:
+- `gs`/`gg` - git status
+- `ga`/`gap` - git add / git add -p
+- `gc`/`gcm`/`gca` - git commit variants
+- `gx`/`gxb` - git checkout / checkout -b
+- `gr`/`gri`/`grc`/`gra` - git rebase commands
+- `gl`/`gla`/`gll` - git log variants
+- `gd`/`gdc` - git diff / diff --cached
+
+### Zellij Configuration (`config/zellij/`)
+Custom keybindings for the Zellij terminal multiplexer with `clear-defaults=true`. Uses vim-style navigation (hjkl) throughout.
+
+### Setup Script
+Run `./setup.sh` to:
+1. Symlink `config/zellij` to `~/.config/zellij` (backs up existing config if present)
+2. Add `source ~/.config/nvim/shell/git.sh` to `~/.zshrc` (if not already present)
+
+The script is idempotent and safe to run multiple times.
