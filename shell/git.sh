@@ -157,5 +157,34 @@ function gcopy() {
   git commit -n -m "Split history $1 to $2 - restore name of source-file"
 }
 
-alias gw=gradle
 alias ll='ls -al'
+
+# Worktree management
+alias gwl="git worktree list"
+alias gwp="git worktree prune"
+
+# Create worktree with new branch: gw feature-name [base-branch]
+function gw() {
+  local name=$1
+  local branch=$2
+  git worktree add "../.trees/$name" -b "$branch" master && cd "../.trees/$name"
+}
+
+# Add worktree for existing branch
+function gwa() {
+  local branch=$1
+  git worktree add "../.trees/$branch" "$branch" && cd "../.trees/$branch"
+}
+
+# Remove worktree
+function gwrm() {
+  git worktree remove "../.trees/$1" && git worktree prune
+}
+
+# Jump to worktree
+function gwcd() {
+  cd "../.trees/$1"
+}
+
+# Launch Zellij session with one tab per worktree
+alias zw="~/.config/nvim/shell/worktree-session.sh"

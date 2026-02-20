@@ -103,7 +103,11 @@ This repository also manages shell aliases and other tool configurations beyond 
 ### Directory Structure
 ```
 shell/
-└── git.sh              # Git aliases and functions (sourced by ~/.zshrc)
+├── git.sh              # Git aliases and functions (sourced by ~/.zshrc)
+├── claude.sh           # Claude Code environment variables (sourced by ~/.zshrc)
+├── worktree-session.sh # Zellij launcher: one tab per git worktree
+├── claude-notify.sh    # Claude Code hook: desktop notifications on task completion
+└── claude-team.sh      # Agent Teams launcher: coordinated multi-agent Zellij session
 
 config/
 └── zellij/
@@ -122,6 +126,34 @@ Git workflow aliases and functions originally from omarchy. Key aliases include:
 - `gl`/`gla`/`gll` - git log variants
 - `gd`/`gdc` - git diff / diff --cached
 
+**Worktree management aliases:**
+- `gwl` - list worktrees
+- `gwp` - prune stale worktrees
+- `gw name [base]` - create worktree with new branch and cd into it (stored in `../.trees/`)
+- `gwa branch` - add worktree for existing branch
+- `gwrm name` - remove worktree
+- `gwcd name` - jump to worktree
+- `zw` - launch Zellij session with one tab per worktree (runs `worktree-session.sh`)
+
+### Claude Code Integration
+
+**Environment** (`shell/claude.sh`):
+- Enables `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` for multi-agent coordination
+
+**Notifications** (`shell/claude-notify.sh`):
+- Hook script triggered when Claude Code finishes a task
+- Sends `notify-send` desktop notification with the worktree/tab name
+- Rings terminal bell as backup
+- Auto-switches Zellij tab if running inside Zellij
+- Configured as a `Stop` hook in `~/.claude/settings.json`
+
+**Agent Teams** (`shell/claude-team.sh`):
+- Launches a Zellij session with coordinated Claude Code instances
+- Tab 1 ("lead"): team lead Claude session in the main worktree
+- Additional tabs: one per worktree, each running Claude Code
+- Each tab sets `ZELLIJ_TAB_NAME` for notification routing
+- Usage: `claude-team.sh [project-path]`
+
 ### Zellij Configuration (`config/zellij/`)
 Custom keybindings for the Zellij terminal multiplexer with `clear-defaults=true`. Uses vim-style navigation (hjkl) throughout.
 
@@ -129,5 +161,8 @@ Custom keybindings for the Zellij terminal multiplexer with `clear-defaults=true
 Run `./setup.sh` to:
 1. Symlink `config/zellij` to `~/.config/zellij` (backs up existing config if present)
 2. Add `source ~/.config/nvim/shell/git.sh` to `~/.zshrc` (if not already present)
+3. Add `source ~/.config/nvim/shell/claude.sh` to `~/.zshrc`
+4. Merge Claude Code hooks into `~/.claude/settings.json` (Stop + Notification)
+5. Make all shell scripts executable
 
 The script is idempotent and safe to run multiple times.

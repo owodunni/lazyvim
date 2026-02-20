@@ -1,0 +1,4 @@
+#   Claude Code
+# --------------------------------------------------------------
+
+export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1

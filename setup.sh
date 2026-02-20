@@ -13,12 +13,15 @@ NC='\033[0m' # No Color
 
 # Get the directory where this script lives
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ZSHRC="${HOME}/.zshrc"
+STEP=1
+TOTAL=6
 
 echo -e "${BLUE}Setting up configs from ${SCRIPT_DIR}${NC}"
 echo
 
 # --- Zellij Configuration ---
-echo -e "${BLUE}[1/2] Zellij configuration${NC}"
+echo -e "${BLUE}[${STEP}/${TOTAL}] Zellij configuration${NC}"
 
 ZELLIJ_SOURCE="${SCRIPT_DIR}/config/zellij"
 ZELLIJ_TARGET="${HOME}/.config/zellij"
@@ -49,11 +52,12 @@ else
     echo -e "${GREEN}  ✓ Zellij symlink created${NC}"
 fi
 
+STEP=$((STEP + 1))
+
 # --- Shell Git Aliases ---
-echo -e "${BLUE}[2/2] Git aliases (shell/git.sh)${NC}"
+echo -e "${BLUE}[${STEP}/${TOTAL}] Git aliases (shell/git.sh)${NC}"
 
 GIT_SOURCE_LINE="source ${SCRIPT_DIR}/shell/git.sh"
-ZSHRC="${HOME}/.zshrc"
 
 # Check for old omarchy source line
 OLD_OMARCHY_PATTERN="source.*omarchy.*bash/git"
@@ -74,6 +78,142 @@ else
     echo "$GIT_SOURCE_LINE" >> "$ZSHRC"
     echo -e "${GREEN}  ✓ Added git aliases source to ~/.zshrc${NC}"
 fi
+
+STEP=$((STEP + 1))
+
+# --- Claude Code Environment ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Claude Code environment (shell/claude.sh)${NC}"
+
+CLAUDE_SOURCE_LINE="source ${SCRIPT_DIR}/shell/claude.sh"
+
+if grep -qF "$CLAUDE_SOURCE_LINE" "$ZSHRC" 2>/dev/null; then
+    echo -e "${GREEN}  ✓ Claude env already sourced in ~/.zshrc${NC}"
+else
+    echo "" >> "$ZSHRC"
+    echo "# Claude Code environment from nvim config repo" >> "$ZSHRC"
+    echo "$CLAUDE_SOURCE_LINE" >> "$ZSHRC"
+    echo -e "${GREEN}  ✓ Added Claude env source to ~/.zshrc${NC}"
+fi
+
+STEP=$((STEP + 1))
+
+# --- Desktop Notifications Dependency ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Desktop notifications (libnotify)${NC}"
+
+if command -v notify-send >/dev/null 2>&1; then
+    echo -e "${GREEN}  ✓ notify-send already installed${NC}"
+else
+    echo -e "${YELLOW}  Installing libnotify-bin...${NC}"
+    sudo apt install -y libnotify-bin 2>/dev/null && \
+        echo -e "${GREEN}  ✓ libnotify-bin installed${NC}" || \
+        echo -e "${YELLOW}  ! Failed to install. Run manually: sudo apt install libnotify-bin${NC}"
+fi
+
+STEP=$((STEP + 1))
+
+# --- Claude Code Hooks ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Claude Code hooks (~/.claude/settings.json)${NC}"
+
+CLAUDE_SETTINGS="${HOME}/.claude/settings.json"
+NOTIFY_SCRIPT="${SCRIPT_DIR}/shell/claude-notify.sh"
+
+mkdir -p "$(dirname "$CLAUDE_SETTINGS")"
+
+if [ -f "$CLAUDE_SETTINGS" ]; then
+    # Check if hooks are already configured
+    if grep -q "claude-notify.sh" "$CLAUDE_SETTINGS" 2>/dev/null; then
+        echo -e "${GREEN}  ✓ Claude Code hooks already configured${NC}"
+    else
+        # Merge hooks into existing settings using a temp file and jq (or python fallback)
+        if command -v jq >/dev/null 2>&1; then
+            HOOKS_JSON=$(cat <<HOOKEOF
+{
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "$NOTIFY_SCRIPT"
+        }
+      ]
+    }
+  ],
+  "Notification": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "$NOTIFY_SCRIPT notification"
+        }
+      ]
+    }
+  ]
+}
+HOOKEOF
+            )
+            TMP_SETTINGS="$(mktemp)"
+            jq --argjson hooks "$HOOKS_JSON" '.hooks = $hooks' "$CLAUDE_SETTINGS" > "$TMP_SETTINGS"
+            mv "$TMP_SETTINGS" "$CLAUDE_SETTINGS"
+            echo -e "${GREEN}  ✓ Claude Code hooks added via jq${NC}"
+        elif command -v python3 >/dev/null 2>&1; then
+            python3 -c "
+import json, sys
+with open('$CLAUDE_SETTINGS') as f:
+    settings = json.load(f)
+settings['hooks'] = {
+    'Stop': [{'hooks': [{'type': 'command', 'command': '$NOTIFY_SCRIPT'}]}],
+    'Notification': [{'hooks': [{'type': 'command', 'command': \"notify-send 'Claude Code' 'Waiting for your input' --urgency=normal\"}]}]
+}
+with open('$CLAUDE_SETTINGS', 'w') as f:
+    json.dump(settings, f, indent=2)
+"
+            echo -e "${GREEN}  ✓ Claude Code hooks added via python3${NC}"
+        else
+            echo -e "${YELLOW}  ! Neither jq nor python3 found. Please manually add hooks to ${CLAUDE_SETTINGS}${NC}"
+            echo -e "${YELLOW}    See shell/claude-notify.sh for the hook script path${NC}"
+        fi
+    fi
+else
+    # Create new settings with hooks
+    cat > "$CLAUDE_SETTINGS" <<SETTINGSEOF
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$NOTIFY_SCRIPT"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$NOTIFY_SCRIPT notification"
+          }
+        ]
+      }
+    ]
+  }
+}
+SETTINGSEOF
+    echo -e "${GREEN}  ✓ Claude Code settings created with hooks${NC}"
+fi
+
+STEP=$((STEP + 1))
+
+# --- Make Scripts Executable ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Making scripts executable${NC}"
+
+chmod +x "${SCRIPT_DIR}/shell/worktree-session.sh" \
+         "${SCRIPT_DIR}/shell/claude-notify.sh" \
+         "${SCRIPT_DIR}/shell/claude-team.sh" \
+         2>/dev/null || true
+echo -e "${GREEN}  ✓ All scripts are executable${NC}"
 
 echo
 echo -e "${GREEN}Setup complete!${NC}"
