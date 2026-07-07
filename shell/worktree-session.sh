@@ -52,7 +52,7 @@ LAYOUT_FILE="$(mktemp /tmp/zellij-wt-layout-XXXXXX.kdl)"
     tab name="$local_name" cwd="$local_path" {
         pane split_direction="vertical" {
             pane command="nvim" cwd="$local_path" size="65%"
-            pane command="$HOME/.config/nvim/shell/claude-worktree.sh" cwd="$local_path" size="35%" {
+            pane command="$HOME/.config/nvim/shell/pi-worktree.sh" cwd="$local_path" size="35%" {
                 args "$local_name"
             }
         }
