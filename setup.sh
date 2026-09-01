@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZSHRC="${HOME}/.zshrc"
 STEP=1
-TOTAL=6
+TOTAL=7
 
 echo -e "${BLUE}Setting up configs from ${SCRIPT_DIR}${NC}"
 echo
@@ -202,6 +202,28 @@ else
 }
 SETTINGSEOF
     echo -e "${GREEN}  ✓ Claude Code settings created with hooks${NC}"
+fi
+
+STEP=$((STEP + 1))
+
+# --- Global Git Hooks ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Global git hooks${NC}"
+
+HOOKS_SOURCE="${SCRIPT_DIR}/shell/git-hooks"
+HOOKS_TARGET="${HOME}/.config/git/hooks"
+
+if [ -d "$HOOKS_TARGET" ] && [ "$(readlink "$HOOKS_TARGET" 2>/dev/null)" = "$HOOKS_SOURCE" ]; then
+    echo -e "${GREEN}  ✓ Global hooks symlink already correct${NC}"
+else
+    mkdir -p "$(dirname "$HOOKS_TARGET")"
+    if [ -e "$HOOKS_TARGET" ]; then
+        BACKUP="${HOOKS_TARGET}.backup.$(date +%Y%m%d_%H%M%S)"
+        echo -e "${YELLOW}  ! Existing hooks dir found, backing up to: ${BACKUP}${NC}"
+        mv "$HOOKS_TARGET" "$BACKUP"
+    fi
+    ln -s "$HOOKS_SOURCE" "$HOOKS_TARGET"
+    git config --global core.hooksPath "$HOOKS_TARGET"
+    echo -e "${GREEN}  ✓ Global hooks symlink created and core.hooksPath set${NC}"
 fi
 
 STEP=$((STEP + 1))

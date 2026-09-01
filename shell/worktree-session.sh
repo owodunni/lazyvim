@@ -20,7 +20,7 @@ fi
 declare -a WT_PATHS
 declare -a WT_NAMES
 
-while IFS=' ' read -r wt_path _ wt_branch _; do
+while read -r wt_path _ wt_branch _; do
   WT_PATHS+=("$wt_path")
   wt_branch="${wt_branch#[}"; wt_branch="${wt_branch%]}"
   # Shorten alexanderp/GL-xxxx/1 → GL-xxxx
