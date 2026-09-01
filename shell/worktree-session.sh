@@ -16,14 +16,14 @@ if ! git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   exit 1
 fi
 
-# Collect worktrees: path and bare name
+# Collect worktrees: path and branch name
 declare -a WT_PATHS
 declare -a WT_NAMES
 
-while IFS= read -r line; do
-  wt_path="$(echo "$line" | awk '{print $1}')"
+while IFS=' ' read -r wt_path _ wt_branch _; do
   WT_PATHS+=("$wt_path")
-  WT_NAMES+=("$(basename "$wt_path")")
+  wt_branch="${wt_branch#[}"; wt_branch="${wt_branch%]}"
+  WT_NAMES+=("$wt_branch")
 done < <(git -C "$PROJECT_DIR" worktree list)
 
 if [ ${#WT_PATHS[@]} -eq 0 ]; then
