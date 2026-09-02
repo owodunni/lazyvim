@@ -1,0 +1,16 @@
+#!/bin/bash
+# Git post-checkout hook: rename Zellij tab to the checked-out branch.
+# Only acts when inside a Zellij session.
+
+if ! zellij action rename-tab "dummy" 2>/dev/null; then
+  exit 0  # Not in Zellij, nothing to do
+fi
+
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" || exit 0
+
+# Shorten alexanderp/GL-xxxx/1 → GL-xxxx
+if [[ $branch =~ ([A-Z]+-[0-9]+) ]]; then
+  branch="${BASH_REMATCH[1]}"
+fi
+
+zellij action rename-tab "$branch" 2>/dev/null
