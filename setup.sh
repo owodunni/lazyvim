@@ -15,7 +15,7 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZSHRC="${HOME}/.zshrc"
 STEP=1
-TOTAL=7
+TOTAL=8
 
 echo -e "${BLUE}Setting up configs from ${SCRIPT_DIR}${NC}"
 echo
@@ -225,6 +225,27 @@ else
     git config --global core.hooksPath "$HOOKS_TARGET"
     echo -e "${GREEN}  ✓ Global hooks symlink created and core.hooksPath set${NC}"
 fi
+
+STEP=$((STEP + 1))
+
+# --- Herdr Customizations ---
+echo -e "${BLUE}[${STEP}/${TOTAL}] Herdr customizations (config/herdr-app)${NC}"
+
+# Link individual entries: the rest of ~/.config/herdr-app is Herdr's own.
+# No backup on conflict: a stray copy in mods/ would load as another mod.
+for rel in AGENTS.local.md layouts/my-main.json mods/my-changes; do
+    src="${SCRIPT_DIR}/config/herdr-app/${rel}"
+    dst="${HOME}/.config/herdr-app/${rel}"
+    if [ "$(readlink "$dst")" = "$src" ]; then
+        echo -e "${GREEN}  ✓ ${rel} already linked${NC}"
+    elif [ -e "$dst" ]; then
+        echo -e "${YELLOW}  ! ${dst} exists and is not our symlink; move it into the repo and re-run${NC}"
+    else
+        mkdir -p "$(dirname "$dst")"
+        ln -s "$src" "$dst"
+        echo -e "${GREEN}  ✓ ${rel} linked${NC}"
+    fi
+done
 
 STEP=$((STEP + 1))
 

@@ -157,6 +157,12 @@ Git workflow aliases and functions originally from omarchy. Key aliases include:
 ### Zellij Configuration (`config/zellij/`)
 Custom keybindings for the Zellij terminal multiplexer with `clear-defaults=true`. Uses vim-style navigation (hjkl) throughout.
 
+### Herdr Customizations (`config/herdr-app/`)
+Only the user's own Herdr files live here; `setup.sh` symlinks each into `~/.config/herdr-app/` (the rest of that folder is Herdr's):
+- `AGENTS.local.md` - setup notes for agents
+- `layouts/my-main.json` - clone of `main` using `my-changes`
+- `mods/my-changes/` - Changes panel plus review notes (see its `RECIPE.md`)
+
 ### Setup Script
 Run `./setup.sh` to:
 1. Symlink `config/zellij` to `~/.config/zellij` (backs up existing config if present)
