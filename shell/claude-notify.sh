@@ -18,12 +18,13 @@ else
 fi
 
 # Send desktop notification
-notify-send "Claude Code" "$MSG" --urgency="$URGENCY" -t 5000
+#notify-send "Claude Code" "$MSG" --urgency="$URGENCY" -t 5000
 
 # Ring terminal bell as backup
 printf '\a'
 
 # Auto-switch Zellij tab if in a Zellij session
 if [ -n "$ZELLIJ" ]; then
-  zellij action go-to-tab-name "$TAB_NAME" 2>/dev/null || true
+  #zellij action go-to-tab-name "$TAB_NAME" 2>/dev/null || true
+  :
 fi
